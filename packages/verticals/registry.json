@@ -1,0 +1,161 @@
+[
+  {
+    "id": "home-art",
+    "version": 1,
+    "name": "Home Decor & Art",
+    "seedStore": "Atelier Studio",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artist": { "type": "string" },
+        "medium": { "type": "string" },
+        "width_cm": { "type": "number", "minimum": 0 },
+        "height_cm": { "type": "number", "minimum": 0 },
+        "depth_cm": { "type": "number", "minimum": 0 },
+        "weight_kg": { "type": "number", "minimum": 0 },
+        "edition_type": { "type": "string", "enum": ["original", "limited", "open"] },
+        "edition_number": { "type": "integer", "minimum": 1 },
+        "one_of_a_kind": { "type": "boolean" },
+        "framing": { "type": "string" },
+        "freight_shipping": { "type": "boolean" },
+        "commission_status": {
+          "type": "string",
+          "enum": ["enquiry", "quoted", "accepted", "in_progress", "completed", "cancelled"]
+        },
+        "consignment_percent": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "example": {
+      "artist": "Mira Rivers",
+      "medium": "Oil on canvas",
+      "width_cm": 60,
+      "height_cm": 80,
+      "edition_type": "original",
+      "one_of_a_kind": true,
+      "framing": "Oak",
+      "freight_shipping": false
+    }
+  },
+  {
+    "id": "fashion",
+    "version": 1,
+    "name": "Clothing & Fashion",
+    "seedStore": "Thread & Form",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": { "type": "string" },
+        "color": { "type": "string" },
+        "fit": { "type": "string" },
+        "material": { "type": "string" },
+        "season": { "type": "string" },
+        "collection_drop": { "type": "string" },
+        "drop_launch_date": { "type": "string", "format": "date-time" },
+        "return_reason": { "type": "string" },
+        "markdown_amount": { "type": "number", "minimum": 0 }
+      }
+    },
+    "example": {
+      "size": "M",
+      "color": "Sage",
+      "fit": "Relaxed",
+      "material": "Cotton",
+      "season": "Autumn"
+    }
+  },
+  {
+    "id": "beauty",
+    "version": 1,
+    "name": "Beauty & Wellness",
+    "seedStore": "Botanical Ritual",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shade": { "type": "string" },
+        "skin_type": { "type": "string" },
+        "ingredients": { "type": "array", "items": { "type": "string" } },
+        "lot_number": { "type": "string" },
+        "expiry_date": { "type": "string", "format": "date" },
+        "replenishment_days": { "type": "integer", "minimum": 1 },
+        "subscription_cadence": { "type": "string" },
+        "regulatory_flags": { "type": "array", "items": { "type": "string" } },
+        "is_sample": { "type": "boolean" },
+        "gift_with_purchase": { "type": "boolean" }
+      }
+    },
+    "example": {
+      "skin_type": "Dry",
+      "ingredients": ["Squalane"],
+      "replenishment_days": 45,
+      "is_sample": false
+    }
+  },
+  {
+    "id": "food",
+    "version": 1,
+    "name": "Food & Drink",
+    "seedStore": "Pantry & Parcel",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lot_number": { "type": "string" },
+        "expiry_date": { "type": "string", "format": "date" },
+        "perishable": { "type": "boolean" },
+        "cold_chain": { "type": "boolean" },
+        "allergens": { "type": "array", "items": { "type": "string" } },
+        "nutrition_info": { "type": "string" },
+        "pack_size": { "type": "integer", "minimum": 1 },
+        "subscription_cadence": { "type": "string" },
+        "age_restricted": { "type": "boolean" },
+        "shipping_zones": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "example": {
+      "lot_number": "SAMPLE-001",
+      "perishable": true,
+      "cold_chain": false,
+      "allergens": ["almond"],
+      "pack_size": 6,
+      "age_restricted": false
+    }
+  },
+  {
+    "id": "jewelry",
+    "version": 1,
+    "name": "Jewelry & Accessories",
+    "seedStore": "Aurum Objects",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metal": { "type": "string" },
+        "purity": { "type": "string" },
+        "gemstone": { "type": "string" },
+        "carat_weight": { "type": "number", "minimum": 0 },
+        "ring_size": { "type": "string" },
+        "chain_length_cm": { "type": "number", "minimum": 0 },
+        "certification_number": { "type": "string" },
+        "personalized": { "type": "boolean" },
+        "engraving": { "type": "string", "x-pii": true },
+        "insurance_required": { "type": "boolean" },
+        "service_order_type": { "type": "string", "enum": ["repair", "resize", "personalization"] }
+      }
+    },
+    "example": {
+      "metal": "Gold",
+      "purity": "18K",
+      "gemstone": "Sapphire",
+      "personalized": false,
+      "insurance_required": true
+    }
+  }
+]

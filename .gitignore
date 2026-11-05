@@ -7,3 +7,11 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+*.log
+.local/
+playwright-report/
+test-results/

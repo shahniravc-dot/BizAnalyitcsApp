@@ -1,0 +1,42 @@
+{
+  "realm": "commerce",
+  "enabled": true,
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "clients": [
+    {
+      "clientId": "commerce-portal",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:3000/api/auth/callback"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "pilot@example.test",
+      "email": "pilot@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Studio",
+      "lastName": "Owner",
+      "credentials": [{ "type": "password", "value": "GENERATED", "temporary": false }]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "other@example.test",
+      "email": "other@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Other",
+      "lastName": "Owner",
+      "credentials": [{ "type": "password", "value": "GENERATED", "temporary": false }]
+    }
+  ]
+}
