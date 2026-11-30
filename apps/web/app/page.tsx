@@ -473,7 +473,13 @@ export default function Home() {
               </div>
             </div>
           </section>
-          <Integrations tenant={tenant} signedIn={Boolean(me)} />
+          <Integrations
+            tenant={tenant}
+            signedIn={Boolean(me)}
+            stores={stores}
+            canManage={Boolean(manage)}
+            csrfToken={me?.csrfToken ?? ''}
+          />
           <section id="stores" className="stores-section">
             <div className="section-heading">
               <div>

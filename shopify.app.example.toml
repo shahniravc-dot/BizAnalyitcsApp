@@ -1,0 +1,19 @@
+# Copy to shopify.app.toml and replace the public app identifiers/URLs after account setup resumes.
+# Keep the client secret and encryption credentials in the ignored local .env.
+client_id = "REPLACE_WITH_SHOPIFY_CLIENT_ID"
+name = "Commerce Hub"
+application_url = "https://your-commerce-hub.example.com"
+embedded = false
+
+[access_scopes]
+scopes = "read_orders,read_products,read_customers,read_inventory,read_locations"
+
+[auth]
+redirect_urls = ["https://your-commerce-hub.example.com/api/shopify/callback"]
+
+[webhooks]
+api_version = "2026-10"
+
+[[webhooks.subscriptions]]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "https://your-commerce-hub.example.com/api/webhooks/shopify"

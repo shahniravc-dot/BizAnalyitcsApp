@@ -32,8 +32,12 @@
     "start:worker": "node --env-file=.env dist/apps/worker/src/index.js"
   },
   "dependencies": {
+    "@aws-sdk/client-kms": "^3.1173.0",
     "@fastify/cookie": "^11.0.0",
     "@fastify/rate-limit": "^10.0.0",
+    "@shopify/shopify-api": "^15.1.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "bullmq": "^5.0.0",
     "fastify": "^5.0.0",
     "openid-client": "^6.0.0",
@@ -45,8 +49,6 @@
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.0.0",
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
     "prettier": "^3.9.9",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",

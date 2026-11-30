@@ -4,12 +4,15 @@ A multi-tenant commerce data workspace. Phase 2 provides OIDC sign-in,
 organizations, enforced roles, store onboarding, local infrastructure, versioned
 PostgreSQL/ClickHouse migrations and five sample vertical stores.
 
-**Live commerce integrations and analytics are not implemented yet.** Upcoming
+**Shopify source is unverified, and analytics remains a later phase.** Upcoming
 features are labeled, and no fabricated revenue is shown. See the
 [approved architecture](docs/architecture.md) and [Phase 2 review](docs/phase-2.md).
 
-Phase 3 development has started with tested Shopify security helpers. See the
-[Phase 3 progress record](docs/phase-3.md) for delivered work and remaining scope.
+Phase 3 source now includes Shopify authorization, webhook receipt handling,
+background synchronization, mappings, privacy handling and credential encryption.
+The new implementation is untested, the worker defaults to disabled, and real
+Shopify account configuration is pending. See the
+[Phase 3 progress record](docs/phase-3.md) for implementation and acceptance status.
 
 ## Local development on Windows / Git Bash
 

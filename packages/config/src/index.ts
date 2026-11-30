@@ -6,6 +6,7 @@ const schema = z.object({
   PUBLIC_ORIGIN: z.url(),
   DATABASE_URL: z.string().min(1),
   DATABASE_AUTH_URL: z.string().min(1),
+  DATABASE_WORKER_URL: z.string().optional(),
   REDIS_URL: z.url(),
   CLICKHOUSE_URL: z.url(),
   CLICKHOUSE_PASSWORD: z.string().min(1),
@@ -17,6 +18,22 @@ const schema = z.object({
   OIDC_ISSUER: z.url(),
   OIDC_CLIENT_ID: z.string().min(1),
   OIDC_CLIENT_SECRET: z.string().min(1),
+  SHOPIFY_KMS_KEY_ID: z.string().optional(),
+  SHOPIFY_SYNC_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  SHOPIFY_SCOPES: z
+    .string()
+    .regex(/^read_[a-z0-9_]+(?:,read_[a-z0-9_]+)*$/)
+    .optional(),
+  SHOPIFY_CLIENT_ID: z.string().optional(),
+  SHOPIFY_CLIENT_SECRET: z.string().optional(),
+  SHOPIFY_PREVIOUS_CLIENT_SECRET: z.string().optional(),
+  SHOPIFY_TOKEN_KEY: z
+    .string()
+    .regex(/^(?:[a-fA-F0-9]{64})?$/)
+    .optional(),
   SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(24).default(12),
 });
 export type Config = z.infer<typeof schema>;
@@ -35,6 +52,15 @@ export function getConfig(env: NodeJS.ProcessEnv = process.env): Config {
       if (u.username === 'postgres')
         throw new Error('Runtime cannot use the database administrator');
     }
+    if (c.SHOPIFY_SYNC_ENABLED && !c.DATABASE_WORKER_URL)
+      throw new Error('Shopify worker database identity is required');
+    if (c.DATABASE_WORKER_URL && new URL(c.DATABASE_WORKER_URL).username === 'postgres')
+      throw new Error('Worker cannot use the database administrator');
+    if (
+      c.DATABASE_WORKER_URL &&
+      new URL(c.DATABASE_WORKER_URL).searchParams.get('sslmode') !== 'verify-full'
+    )
+      throw new Error('DATABASE_WORKER_URL requires sslmode=verify-full');
     if (c.CLICKHOUSE_USER === 'default')
       throw new Error('Production requires a restricted ClickHouse runtime user');
   }

@@ -1,3 +1,5 @@
+import { PostgresShopifyRepository } from './shopify.js';
+import type { ShopifyRepository } from './shopify.js';
 import pg from 'pg';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Config } from '../../config/src/index.js';
@@ -16,6 +18,7 @@ export interface Identity {
   name: string;
 }
 export interface Repository {
+  shopify?: ShopifyRepository;
   connections(session: Session, tenant: string): Promise<ConnectionSummary[]>;
   session(token: string): Promise<Session | null>;
   saveFlow(state: string, browser: string, flow: Flow): Promise<void>;
@@ -36,10 +39,17 @@ export interface ConnectionSummary {
   provider: string;
   status: string;
   last_synced_at: string | null;
+  history_access?: string | null;
+  pending_jobs?: number;
+  failed_jobs?: number;
+  failed_job_id?: string | null;
+  quarantined_rows?: number;
+  privacy_exports?: { id: string; expiresAt: string }[];
 }
 export class PostgresRepository implements Repository {
   readonly app: pg.Pool;
   readonly auth: pg.Pool;
+  readonly shopify: ShopifyRepository;
   constructor(config: Config) {
     this.app = new pg.Pool({
       connectionString: config.DATABASE_URL,
@@ -51,6 +61,7 @@ export class PostgresRepository implements Repository {
       max: 5,
       connectionTimeoutMillis: 5000,
     });
+    this.shopify = new PostgresShopifyRepository(this.auth);
   }
   async session(token: string): Promise<Session | null> {
     const result = await this.auth.query(
@@ -148,6 +159,12 @@ export class PostgresRepository implements Repository {
         (
           await c.query(`
       SELECT sc.id,sc.store_id,st.name AS store_name,sc.provider,sc.status,
+        sc.settings->>'historyAccess' AS history_access,
+        COALESCE((sc.settings->>'quarantineCount')::integer,0) AS quarantined_rows,
+        (SELECT count(*)::integer FROM hub.jobs j WHERE j.tenant_id=sc.tenant_id AND j.connection_id=sc.id AND j.status IN ('pending','running')) AS pending_jobs,
+        (SELECT count(*)::integer FROM hub.jobs j WHERE j.tenant_id=sc.tenant_id AND j.connection_id=sc.id AND j.status IN ('failed','dead_letter') AND COALESCE(j.error_code,'') NOT IN ('reauthorized','mapping_changed','connection_paused')) AS failed_jobs,
+        (SELECT j.id FROM hub.jobs j WHERE j.tenant_id=sc.tenant_id AND j.connection_id=sc.id AND j.status IN ('failed','dead_letter') AND COALESCE(j.error_code,'') NOT IN ('reauthorized','mapping_changed','connection_paused') ORDER BY j.created_at DESC LIMIT 1) AS failed_job_id,
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('id',e.delivery_id,'expiresAt',e.expires_at)) FROM hub.shopify_privacy_exports e WHERE e.tenant_id=sc.tenant_id AND e.connection_id=sc.id AND e.expires_at>now()),'[]'::jsonb) AS privacy_exports,
         (SELECT max(r.finished_at) FROM hub.sync_runs r
           WHERE r.tenant_id=sc.tenant_id AND r.connection_id=sc.id
           AND r.status='succeeded') AS last_synced_at

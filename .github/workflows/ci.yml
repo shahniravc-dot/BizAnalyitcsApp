@@ -17,7 +17,17 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npm run infra:up
+      - name: Allow Keycloak to read its private realm import
+        # Keycloak runs as UID 1000; setup creates this file with mode 0600.
+        run: sudo chown 1000:0 .local/keycloak/commerce-realm.json
+      - name: Start local services
+        id: infrastructure
+        run: npm run infra:up
+      - name: Diagnose service startup
+        if: failure() && steps.infrastructure.outcome == 'failure'
+        run: |
+          docker compose --env-file .env -f infra/compose/compose.yaml ps --all
+          docker compose --env-file .env -f infra/compose/compose.yaml logs --no-color --tail=80 keycloak
       - run: npm run db:migrate
       - run: npm run db:migrate
       - run: npm run db:seed

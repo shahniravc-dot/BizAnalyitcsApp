@@ -1,4 +1,5 @@
 import { Queue, Worker } from 'bullmq';
+import { startShopifyWorker } from './shopify.js';
 import pg from 'pg';
 import { getConfig } from '../../../packages/config/src/index.js';
 import { warehouseQuery } from '../../../packages/database/src/clickhouse.js';
@@ -48,11 +49,12 @@ await queue.upsertJobScheduler(
     },
   },
 );
-// No source sync jobs are dispatched until Phase 3. PostgreSQL jobs/outbox are durable foundations only.
+const shopifyWorker = startShopifyWorker(config);
 let closing = false;
 async function close() {
   if (closing) return;
   closing = true;
+  await shopifyWorker.close();
   await worker.close();
   await queue.close();
   await db.end();

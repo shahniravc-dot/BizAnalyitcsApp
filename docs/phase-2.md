@@ -1,7 +1,7 @@
 # Phase 2 review
 
-Status: implemented; local, real-service and browser checks passed. Ready for review.
-Phase 3 has not started. Updated 2026-09-30.
+Status: implemented. Current checks, tests and production build pass; Docker-backed acceptance checks await a passing CI run.
+Phase 3 security helpers have started; see [Phase 3 progress](phase-3.md). Review updated 2026-11-19.
 
 ## Delivered scope
 
@@ -38,9 +38,9 @@ query credentials/policies remain mandatory before reporting is added.
 5. Create an organization, then add its first store.
 6. Run real-service and browser checks on a Docker-enabled machine.
 
-## Verification record
+## Historical verification record
 
-Verified on this Windows machine:
+Recorded in the original Phase 2 review:
 
 - `npm run check`: backend and frontend TypeScript passed.
 - `npm test`: 31 tests passed, including 14 actual PostgreSQL-engine security tests
@@ -55,7 +55,7 @@ Verified on this Windows machine:
   overflow observed. Backend starts and exposes its liveness route.
 - `.env` and the generated identity realm are ignored by Git.
 
-Additional verification after Docker installation:
+Additional verification recorded after Docker installation:
 
 - Docker Desktop 4.93.0 and WSL 3.0.1 are installed; all four containers are healthy.
 - PostgreSQL and ClickHouse migrations succeeded; migration and seed replay both
@@ -69,16 +69,30 @@ Additional verification after Docker installation:
   Browser testing found and resolved a shared development port and a malformed
   empty sign-out request. Test-created stores remain in the local sample workspace.
 
-Not yet verified:
+## Current checkout verification — 2026-11-19
 
-- The provided GitHub Actions workflow has not been run or pushed during this
-  phase. It includes all the above container-dependent checks and a real OIDC
-  browser onboarding test.
+- `npm run check` passed.
+- `npm test` passed all 35 tests across four files, including the Phase 3 security helpers.
+- `npm run build` passed frontend and backend production compilation.
+- The web preview returned HTTP 200 from `http://localhost:3000`.
+- Docker-dependent migration, seed, service and OIDC browser checks remain pending
+  on this computer because firmware virtualization is disabled.
+- [GitHub Actions run 41972827677](https://github.com/shahniravc-dot/BizAnalyitcsApp/actions/runs/41972827677)
+  passed checks, tests and build, then failed at `npm run infra:up`. Subsequent
+  migration, seed, service and browser checks were skipped. The job log confirms
+  `commerce-hub-keycloak-1` exited with code 1 while Redis became healthy. That run
+  did not capture Keycloak container logs, so the underlying exit reason remains
+  unconfirmed. The realm-file permission mismatch is a verified startup defect
+  addressed by the local workflow change below.
+- CI now assigns the private generated realm import to Keycloak's container UID
+  before starting services. This corrects a Linux permission mismatch between the
+  runner-owned mode-0600 file and Keycloak UID 1000. Startup failures now print
+  container status and recent Keycloak logs. These workflow changes await a new CI run.
 
 One tool-environment limitation was isolated: the restricted Windows execution
 account could not resolve its user profile through the TypeScript development
 loader. The same loader succeeded under the normal Windows user account, and
 the compiled API starts normally. This does not require a source-code workaround.
 
-Phase 2 is ready for the requested user review gate before Shopify work begins.
+Phase 2 acceptance still requires a passing CI run and review of the Docker-backed checks.
 These development checks do not constitute approval for production deployment.

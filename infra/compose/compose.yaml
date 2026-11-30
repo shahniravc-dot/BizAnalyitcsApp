@@ -7,6 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run setup}
       PGAPP_PASSWORD: ${PGAPP_PASSWORD:?Run npm run setup}
       PGAUTH_PASSWORD: ${PGAUTH_PASSWORD:?Run npm run setup}
+      PGWORKER_PASSWORD: ${PGWORKER_PASSWORD:?Run npm run setup}
     ports: ['127.0.0.1:5432:5432']
     volumes:
       - postgres_data:/var/lib/postgresql/data

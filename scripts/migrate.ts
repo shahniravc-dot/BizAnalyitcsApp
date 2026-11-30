@@ -46,6 +46,13 @@ try {
     }
     console.log(`PostgreSQL applied ${file}`);
   }
+  if (config.NODE_ENV !== 'production' && process.env.PGWORKER_PASSWORD) {
+    const role = await db.query<{ statement: string }>(
+      "SELECT format('ALTER ROLE commerce_worker LOGIN PASSWORD %L',$1::text) AS statement",
+      [process.env.PGWORKER_PASSWORD],
+    );
+    await db.query(role.rows[0]!.statement);
+  }
   // The PostgreSQL advisory lock also serializes warehouse migrations across app deploys.
   await warehouseQuery(
     config,

@@ -1,3 +1,4 @@
+import { registerShopify } from './shopify.js';
 import Fastify, { LogController } from 'fastify';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
@@ -195,6 +196,7 @@ export async function buildServer(config: Config, repo: Repository, oidc: OidcPr
       .code(201)
       .send({ store: await repo.createStore(s, tenant, storeSchema.parse(req.body)) });
   });
+  await registerShopify(app, config, repo.shopify, { session, scope });
   app.addHook('onClose', async () => repo.close());
   return app;
 }
